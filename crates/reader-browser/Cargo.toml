@@ -18,7 +18,10 @@ reader-ui.workspace = true
 ferroui-base.workspace = true
 ferroui-controls.workspace = true
 ferroui-browser.workspace = true
-ferroui-fonts-inter.workspace = true
+# The four standard weights of Inter (Reader names no Thin or Light), as files of the site that the
+# loader fetches beside the module and registers before the start (FerroUI/docs/apps.md, section 5).
+# A path dependency, because the workspace entry keeps the default features.
+ferroui-fonts-inter = { path = "../../FerroUI/src/FerroUI.Fonts.Inter", default-features = false, features = ["separate-assets"] }
 serde_json.workspace = true
 url.workspace = true
 wasm-bindgen.workspace = true

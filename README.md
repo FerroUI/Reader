@@ -82,6 +82,8 @@ bash scripts/build-browser.sh --debug
 bash scripts/build-browser.sh --out target/site
 ```
 
+The published site is built with `--brotli`: GitHub Pages compresses with gzip only, so the module is published as `reader_browser.wasm.br` and the loader of the page decodes it while it downloads. Leave the option out for a server that negotiates compression itself, such as the one above.
+
 The default deployment uses the normal single-threaded browser profile. FerroUI's optional threaded builds have additional toolchain and cross-origin-isolation requirements; GitHub Pages is not configured to provide those headers.
 
 ### Connecting live feeds

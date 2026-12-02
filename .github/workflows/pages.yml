@@ -7,6 +7,9 @@ on:
       - "**/*.md"
       - "docs/**"
       - "LICENSE"
+  # Pull requests build and check the site without deploying it.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       verify_ui:
@@ -18,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -129,8 +132,12 @@ jobs:
           rustc --edition=2021 --test crates/reader-ui/src/images/layout.rs -o target/reader-image-tests
           target/reader-image-tests
           node --test scripts/*.test.mjs
+      # GitHub Pages compresses with gzip only: the module is published as brotli and decoded by the
+      # loader of the page (FerroUI/docs/apps.md, "Brotli for GitHub Pages").
       - name: Build the browser app
-        run: bash scripts/build-browser.sh
+        run: bash scripts/build-browser.sh --brotli
+      - name: Sizes of the module
+        run: node FerroUI/scripts/browser/module-sizes.mjs target/browser/reader-browser | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save compiled dependencies
         if: steps.cargo.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -173,7 +180,7 @@ jobs:
           path: target/browser/reader-browser
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
