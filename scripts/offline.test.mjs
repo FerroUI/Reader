@@ -10,7 +10,7 @@ import { prepareSite } from "./prepare-site.mjs";
 const origin = "https://example.com/Reader/";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 
-async function fixture(t) {
+async function fixture(t, { module = "reader_browser.wasm" } = {}) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "reader-offline-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const files = {
@@ -19,7 +19,7 @@ async function fixture(t) {
     "main.js": "export const version = 1;",
     "reader-storage.js": "export const storage = true;",
     "reader-browser.js": "export default function runtime() {}",
-    "reader_browser.wasm": Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]),
+    [module]: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]),
     "ferroui.js": "export const framework = true;",
     "ferroui-loader.js": "export const loader = true;",
     "fonts/reader font.ttf": Buffer.from([1, 2, 3, 4]),
@@ -177,4 +177,13 @@ test("same-length tampering rejects installation and removes only its failed gen
   assert(host.buckets.has("another-application"));
   assert.deepEqual(host.deleted, ["ferroui-reader-" + build.version]);
   assert.equal(host.active(), 0); assert(host.peak() <= 2); assert.equal(host.claims(), 0);
+});
+
+test("a site packaged with brotli precaches its .wasm.br module", async t => {
+  const directory = await fixture(t, { module: "reader_browser.wasm.br" });
+  const prepared = await prepareSite(directory);
+  assert(prepared.assets.includes("./reader_browser.wasm.br"));
+  assert(!prepared.assets.includes("./reader_browser.wasm"));
+  const bare = await fixture(t, { module: "unrelated.bin" });
+  await assert.rejects(prepareSite(bare), /missing reader_browser\.wasm/);
 });

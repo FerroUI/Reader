@@ -41,8 +41,13 @@ function stampIndex(source, version) {
 export async function prepareSite(root, template) {
   const names = await siteFiles(root);
   const contents = new Map(await Promise.all(names.map(async name => [name, await readFile(path.join(root, name))])));
-  for (const name of ["index.html", "main.js", "reader-storage.js", "reader-browser.js", "reader_browser.wasm", "ferroui.js", "ferroui-loader.js"]) {
+  for (const name of ["index.html", "main.js", "reader-storage.js", "reader-browser.js", "ferroui.js", "ferroui-loader.js"]) {
     if (!contents.has(name)) throw new Error(`The built site is missing ${name}.`);
+  }
+  // The module: reader_browser.wasm, or reader_browser.wasm.br in a site packaged with brotli
+  // (FerroUI's build-browser.sh --brotli), which the loader of the page decodes.
+  if (!contents.has("reader_browser.wasm") && !contents.has("reader_browser.wasm.br")) {
+    throw new Error("The built site is missing reader_browser.wasm.");
   }
   const worker = template ?? await readFile(workerTemplate, "utf8");
   if (!worker.includes(versionMarker) || !worker.includes(precacheMarker)) {
