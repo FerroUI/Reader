@@ -17,7 +17,8 @@ reader-controls.workspace = true
 reader-ui.workspace = true
 ferroui-base.workspace = true
 ferroui-controls.workspace = true
-ferroui-browser.workspace = true
+ferroui-browser = { workspace = true, default-features = false, features = ["progpu"] }
+ferroui-progpu.workspace = true
 ferroui-fonts-inter.workspace = true
 serde_json.workspace = true
 url.workspace = true

@@ -12,6 +12,7 @@ use ferroui_base::threading::{DispatcherPriority, DispatcherTimer};
 use ferroui_controls::{AppBuilder, Application, Control, Window};
 use ferroui_desktop::AppBuilderDesktopExtensions;
 use ferroui_fonts_inter::AppBuilderExtension;
+use ferroui_progpu::ProGpuApplicationExtensions;
 use reader_state::AppViewModel;
 use std::{
     cell::{Cell, RefCell},
@@ -23,6 +24,7 @@ fn main() {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     AppBuilder::configure::<Application>()
         .use_platform_detect()
+        .use_progpu()
         .with_inter_font()
         .with(Rc::new(reader_fonts::font_options()))
         .configure_fonts(|manager| {
