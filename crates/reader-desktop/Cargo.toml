@@ -20,6 +20,7 @@ reader-fonts = { path = "../reader-fonts", features = ["embedded"] }
 ferroui-base.workspace = true
 ferroui-controls.workspace = true
 ferroui-desktop.workspace = true
+ferroui-progpu.workspace = true
 ferroui-fonts-inter.workspace = true
 serde_json.workspace = true
 url.workspace = true

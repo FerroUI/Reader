@@ -10,6 +10,7 @@ mod startup;
 use ferroui_browser::{BrowserAccessibilityMode, BrowserAppBuilder, BrowserPlatformOptions};
 use ferroui_controls::AppBuilder;
 use ferroui_fonts_inter::AppBuilderExtension;
+use ferroui_progpu::ProGpuApplicationExtensions;
 use std::{cell::RefCell, rc::Rc};
 use wasm_bindgen::prelude::*;
 
@@ -26,6 +27,7 @@ pub fn run_main(
     let bytes = RefCell::new(Some(vec![regular, bold, italic, bold_italic, serif, mono, japanese]));
     let font_error = Rc::new(RefCell::new(None));
     let result = font_error.clone();
+    ferroui_browser::register_progpu_renderer(|builder| builder.use_progpu());
     AppBuilder::configure::<app::App>()
         .with_inter_font()
         .with(Rc::new(reader_fonts::font_options()))
